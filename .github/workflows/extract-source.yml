@@ -1,0 +1,37 @@
+name: Temporary Extract GroundLevelStatus 3.3.0 Source
+
+on:
+  push:
+    paths:
+      - ".github/workflows/extract-source.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  extract-source:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Extract source ZIP
+        shell: bash
+        run: |
+          set -euo pipefail
+          ZIP_FILE="GroundLevelStatus_3.3.0_Firebase_Integrated_Source.zip"
+          test -f "$ZIP_FILE" || { echo "Source ZIP not found"; exit 1; }
+          mkdir -p extracted
+          unzip -q "$ZIP_FILE" -d extracted
+          find extracted -maxdepth 4 \( -name settings.gradle -o -name settings.gradle.kts \) -print
+          zip -qr GroundLevelStatus_3.3.0_Extracted_Source.zip extracted
+          ls -lh GroundLevelStatus_3.3.0_Extracted_Source.zip
+
+      - name: Upload extracted source artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: GroundLevelStatus-3.3.0-Extracted-Source
+          path: GroundLevelStatus_3.3.0_Extracted_Source.zip
+          if-no-files-found: error
+          retention-days: 1
