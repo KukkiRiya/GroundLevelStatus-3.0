@@ -1,0 +1,50 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function profile() { return get(/databases/$(database)/documents/users/$(request.auth.uid)).data; }
+    function activeUser() { return signedIn() && exists(/databases/$(database)/documents/users/$(request.auth.uid)) && profile().active == true; }
+    function regional() { return activeUser() && profile().role == 'REGIONAL'; }
+    function hubManager() { return activeUser() && profile().role in ['HOM', 'SPOC', 'HUB']; }
+    function fieldUser() { return activeUser() && profile().role in ['VCO', 'SYSTEM_OPERATOR', 'EMPLOYEE']; }
+    function sameHub(hub) { return activeUser() && profile().hubId == hub; }
+    function canManageFieldRole(role) { return role in ['VCO', 'SYSTEM_OPERATOR', 'EMPLOYEE']; }
+
+    match /app_config/{docId} {
+      allow read, write: if false;
+    }
+    match /users/{uid} {
+      allow read: if activeUser() && (request.auth.uid == uid || regional() || (hubManager() && resource.data.hubId == profile().hubId));
+      allow create: if regional()
+        || (activeUser() && profile().role in ['HOM', 'HUB'] && request.resource.data.hubId == profile().hubId && request.resource.data.role in ['SPOC', 'VCO', 'SYSTEM_OPERATOR'])
+        || (activeUser() && profile().role == 'SPOC' && request.resource.data.hubId == profile().hubId && canManageFieldRole(request.resource.data.role));
+      allow update: if regional()
+        || (activeUser() && profile().role in ['HOM', 'HUB'] && resource.data.hubId == profile().hubId && request.resource.data.hubId == profile().hubId)
+        || (activeUser() && profile().role == 'SPOC' && resource.data.hubId == profile().hubId && request.resource.data.hubId == profile().hubId && canManageFieldRole(resource.data.role) && canManageFieldRole(request.resource.data.role));
+      allow delete: if regional()
+        || (activeUser() && profile().role in ['HOM', 'HUB'] && resource.data.hubId == profile().hubId)
+        || (activeUser() && profile().role == 'SPOC' && resource.data.hubId == profile().hubId && canManageFieldRole(resource.data.role));
+    }
+    match /accounts/{accountId} {
+      allow read: if activeUser() && (regional() || sameHub(resource.data.hubId) || resource.data.userId == profile().userId);
+      allow create, update: if regional()
+        || (activeUser() && profile().role in ['HOM', 'HUB'] && request.resource.data.hubId == profile().hubId)
+        || (activeUser() && profile().role == 'SPOC' && request.resource.data.hubId == profile().hubId && canManageFieldRole(request.resource.data.role));
+      allow delete: if regional()
+        || (activeUser() && profile().role in ['HOM', 'HUB'] && resource.data.hubId == profile().hubId)
+        || (activeUser() && profile().role == 'SPOC' && resource.data.hubId == profile().hubId && canManageFieldRole(resource.data.role));
+    }
+    match /exams/{examId} {
+      allow read: if activeUser() && (regional() || sameHub(resource.data.hubId) || resource.data.employeeId == profile().userId);
+      allow create, update: if regional() || (hubManager() && request.resource.data.hubId == profile().hubId);
+      allow delete: if regional() || (hubManager() && resource.data.hubId == profile().hubId);
+    }
+    match /ops_records/{recordId} {
+      allow read: if activeUser() && (regional() || sameHub(resource.data.hubId) || resource.data.employeeId == profile().userId);
+      allow create, update: if regional()
+        || (hubManager() && request.resource.data.hubId == profile().hubId)
+        || (fieldUser() && request.resource.data.employeeId == profile().userId && request.resource.data.hubId == profile().hubId);
+      allow delete: if regional() || (hubManager() && resource.data.hubId == profile().hubId);
+    }
+  }
+}
