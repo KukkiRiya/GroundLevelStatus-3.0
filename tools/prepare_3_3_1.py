@@ -56,7 +56,7 @@ new_chips = '''if(isRegionalRole(me.role)) item { Row(horizontalArrangement=Arra
               if(isHubManagerRole(me.role)) item { Row(horizontalArrangement=Arrangement.spacedBy(8.dp)){ FilterChip(selected=newRole=="VCO",onClick={newRole="VCO"},label={Text("VCO")}); FilterChip(selected=newRole=="SYSTEM_OPERATOR",onClick={newRole="SYSTEM_OPERATOR"},label={Text("System Operator")}) } }'''
 replace_once(old_chips, new_chips, "role selection controls")
 
-s = s.replace('val role=normalizedRole(if(isHubManagerRole(me.role)) newRole else newRole)', 'val role=normalizedRole(if(normalizedRole(me.role)=="SPOC" && newRole !in setOf("VCO","SYSTEM_OPERATOR")) "VCO" else newRole)')
+s = s.replace('val role=normalizedRole(if(isHubManagerRole(me.role)) newRole else newRole)', 'val role=normalizedRole(if(isRegionalRole(me.role) && newRole !in setOf("HOM","SPOC")) "HOM" else if(isHubManagerRole(me.role) && newRole !in setOf("VCO","SYSTEM_OPERATOR")) "VCO" else newRole)')
 s = s.replace('(if(role=="HUB") "HUB" else "EMP")', '(if(role=="HOM") "HOM" else role.take(3))')
 s = s.replace('"Hub ID (required for hub/employee)"', '"Hub ID (required for all assigned users)"')
 s = s.replace('Text("GroundLevelStatus 3.3.0",fontWeight=FontWeight.Bold)', 'Text("GroundLevelStatus 3.3.1",fontWeight=FontWeight.Bold)')
