@@ -1,11 +1,11 @@
 
-name: Build GroundLevelStatus 3.3.0 Firebase APK
+name: Build GroundLevelStatus 3.3.1 Firebase APK
 
 on:
   workflow_dispatch:
   push:
     paths:
-      - 'GroundLevelStatus_3.3.0_Firebase_Integrated_Source.zip'
+      - 'GroundLevelStatus_3.3.1_Firebase_Integrated_Source.zip'
       - 'google-services.json'
       - '.github/workflows/build-apk.yml'
 
@@ -36,15 +36,15 @@ jobs:
         run: |
           sdkmanager "platforms;android-36" "build-tools;36.0.0"
 
-      - name: Extract GroundLevelStatus 3.3.0 source
+      - name: Extract GroundLevelStatus 3.3.1 source
         shell: bash
         run: |
           set -euo pipefail
 
-          ZIP_FILE="GroundLevelStatus_3.3.0_Firebase_Integrated_Source.zip"
+          ZIP_FILE="GroundLevelStatus_3.3.1_Firebase_Integrated_Source.zip"
 
           if [ ! -f "$ZIP_FILE" ]; then
-            echo "ERROR: 3.3.0 source ZIP not found."
+            echo "ERROR: 3.3.1 source ZIP not found."
             ls -lah
             exit 1
           fi
@@ -94,7 +94,7 @@ jobs:
         with:
           gradle-version: '8.11.1'
 
-      - name: Build GroundLevelStatus 3.3.0 APK
+      - name: Build GroundLevelStatus 3.3.1 APK
         run: |
           gradle -p "$PROJECT_DIR" \
             assembleDebug \
@@ -121,10 +121,10 @@ jobs:
           echo "Generated APK:"
           ls -lh "$APK_PATH"
 
-      - name: Upload GroundLevelStatus 3.3.0 APK
+      - name: Upload GroundLevelStatus 3.3.1 APK
         uses: actions/upload-artifact@v4
         with:
-          name: GroundLevelStatus-3.3.0-Firebase-debug-apk
+          name: GroundLevelStatus-3.3.1-Firebase-debug-apk
           path: ${{ env.APK_PATH }}
           if-no-files-found: error
           retention-days: 14
