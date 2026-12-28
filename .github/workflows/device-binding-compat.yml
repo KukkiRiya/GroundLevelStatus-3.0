@@ -1,0 +1,42 @@
+name: Preserve Primary Device Session Compatibility
+
+on:
+  push:
+    branches:
+      - release/3.3.1-secure-roles
+    paths:
+      - 'tools/add_device_binding.py'
+      - '.github/workflows/device-binding-compat.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: release/3.3.1-secure-roles
+          fetch-depth: 0
+      - name: Extract current 3.3.1 source
+        run: |
+          mkdir -p work
+          unzip -q GroundLevelStatus_3.3.1_Firebase_Integrated_Source.zip -d work
+      - name: Add device-bound primary-device compatibility
+        run: python tools/add_device_binding.py
+      - name: Repackage 3.3.1 source
+        run: |
+          rm -f GroundLevelStatus_3.3.1_Firebase_Integrated_Source.zip
+          cd work
+          PROJECT_DIR=$(dirname "$(find . -type f -name settings.gradle.kts -print -quit)")
+          zip -qr ../GroundLevelStatus_3.3.1_Firebase_Integrated_Source.zip "$(basename "$PROJECT_DIR")"
+          cd ..
+      - name: Commit source update
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add GroundLevelStatus_3.3.1_Firebase_Integrated_Source.zip
+          git commit -m "Preserve primary-device session compatibility in 3.3.1"
+          git push origin release/3.3.1-secure-roles
