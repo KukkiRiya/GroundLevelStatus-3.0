@@ -6,6 +6,7 @@ on:
   push:
     paths:
       - 'GroundLevelStatus_3.3.0_Firebase_Integrated_Source.zip'
+      - 'google-services.json'
       - '.github/workflows/build-apk.yml'
 
 permissions:
@@ -66,6 +67,27 @@ jobs:
           echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
 
           echo "Project directory: $PROJECT_DIR"
+
+      - name: Configure Firebase
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          if [ ! -f "google-services.json" ]; then
+            echo "ERROR: Firebase configuration not found."
+            exit 1
+          fi
+
+          if [ ! -d "$PROJECT_DIR/app" ]; then
+            echo "ERROR: Android app module not found."
+            find "$PROJECT_DIR" -maxdepth 3 -type d
+            exit 1
+          fi
+
+          cp google-services.json \
+            "$PROJECT_DIR/app/google-services.json"
+
+          echo "Firebase configuration copied successfully."
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
