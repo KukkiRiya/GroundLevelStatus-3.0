@@ -9,6 +9,7 @@ on:
       - 'GroundLevelStatus_3.3.1_Firebase_Integrated_Source.zip'
       - 'google-services.json'
       - '.github/workflows/build-apk.yml'
+      - '.github/workflows/build-apk-device-bound.yml'
 
 permissions:
   contents: read
