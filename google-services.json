@@ -1,0 +1,30 @@
+
+{
+  "project_info": {
+    "project_number": "574738607191",
+    "project_id": "groundlevelstatus",
+    "storage_bucket": "groundlevelstatus.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:574738607191:android:3f9ed7f98fcd133145c712",
+        "android_client_info": {
+          "package_name": "com.groundlevel.status"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCWETqBfph448Fc2plKw0B1SG-mYrsplmM"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
